@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<title>Blog page</title>
+</head>
+<body>
+<header>
+<h1>My Personal Blog</h1>
+<p>here is my personal product</p>
+<label for="darkModeToggle" style="display: flex; align-items: center; gap: 0.5rem; color: #38142b;">
+    <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()"> Dark Mode
+</label>
+<nav>
+<a href="#Home">Home</a>
+<a href="#About">About</a>
+<a href="#Post">Posts</a>
+<a href="#Contact">Contact</a>
+<div id="userProfile" style="display: none; align-items: center; gap: 0.5rem;">
+    <img id="userAvatar" src="" alt="Avatar" style="width: 30px; height: 30px; border-radius: 50%;">
+    <span id="userName"></span>
+</div>
+<button>Log out</button>
+</nav>
+</header>
+<div class="content">
+<button id="refreshBtn" style="margin: 1rem;">Refresh Posts</button>
+<div id="loadingSpinner" style="display: none; text-align: center; margin: 1rem;">Loading...</div>
+<div id="errorMessage" style="display: none; color: red; text-align: center; margin: 1rem;">Failed to load posts. <button onclick="loadPosts()">Retry</button></div>
+<main id="mainContent">
+    <!-- Posts will be loaded here -->
+</main>
+<aside>
+<h3>Search</h3>
+<form>
+<input type="text" placeholder="search here"/>
+<button type="submit">Search</button>
+</form>
+<div>
+<h2>Reading Preferences</h2>
+<p>Font Size:</p>
+<button class="font-size-btn" data-size="small" onclick="setFontSize('small')">Small</button>
+<button class="font-size-btn" data-size="medium" onclick="setFontSize('medium')">Medium</button>
+<button class="font-size-btn" data-size="large" onclick="setFontSize('large')">Large</button>
+</div>
+<div>
+<h2>Categories</h2>
+<ul>
+<li>JAVA</li>
+<li>Tech</li>
+<li>javascript</li>
+<li>new Tech</li>
+</ul>
+</div>
+<div>
+<h2>Recent Comments</h2>
+<p>No comments yet</p>
+</div>
+</aside>
+</div>
+<footer>
+<p>&copy; 2025 All copy rights reserved by Umme</p>
+<nav>
+
+</nav>
+</footer>
+<button id="backToTop" style="display: none; position: fixed; bottom: 20px; right: 20px; padding: 10px; background-color: #ff6fb5; color: white; border: none; border-radius: 5px; cursor: pointer;">Back to Top</button>
+<div id="welcomeMessage" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #ff6fb5; color: white; padding: 20px; border-radius: 10px; display: none;">Welcome to My Blog!</div>
+<div id="loadingMessage" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: rgba(0,0,0,0.7); color: white; padding: 20px; border-radius: 10px; display: none;">Loading...</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Existing code for nav, back to top, etc.
+
+    // Load posts and user on load
+    loadPosts();
+    loadUser();
+
+    // Refresh button
+    document.getElementById('refreshBtn').addEventListener('click', loadPosts);
+});
+
+// Asynchronous functions
+async function loadPosts() {
+    const mainContent = document.getElementById('mainContent');
+    const loading = document.getElementById('loadingSpinner');
+    const error = document.getElementById('errorMessage');
+
+    loading.style.display = 'block';
+    error.style.display = 'none';
+    mainContent.innerHTML = '';
+
+    try {
+        const response = await fetch('posts.json');
+        if (!response.ok) throw new Error('Network error');
+        const posts = await response.json();
+
+        // Render posts
+        const featured = posts.find(p => p.id === 1);
+        if (featured) {
+            mainContent.innerHTML += `<article><h2>${featured.title}</h2><p>${featured.content}</p></article>`;
+        }
+
+        mainContent.innerHTML += '<section><h2>Recent Posts</h2>';
+        posts.slice(1).forEach(post => {
+            mainContent.innerHTML += `
+                <article data-post-id="${post.id}">
+                    <h3>${post.title}</h3>
+                    <p>${post.content}</p>
+                    <button onclick="loadComments(${post.id})">View Comments</button>
+                    <div id="comments-${post.id}" style="display: none;"></div>
+                    <form onsubmit="submitComment(event, ${post.id})">
+                        <input type="text" name="comment" placeholder="Add comment" required>
+                        <button type="submit">Submit</button>
+                    </form>
+                </article>
+            `;
+        });
+        mainContent.innerHTML += '</section>';
+
+    } catch (err) {
+        error.style.display = 'block';
+        console.error(err);
+    } finally {
+        loading.style.display = 'none';
+    }
+}
+
+async function loadUser() {
+    try {
+        const response = await fetch('user.json');
+        if (!response.ok) throw new Error('Network error');
+        const user = await response.json();
+
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('userAvatar').src = user.avatar;
+        document.getElementById('userProfile').style.display = 'flex';
+    } catch (err) {
+        console.error('Failed to load user:', err);
+    }
+}
+
+async function loadComments(postId) {
+    const commentsDiv = document.getElementById(`comments-${postId}`);
+    if (commentsDiv.style.display === 'block') {
+        commentsDiv.style.display = 'none';
+        return;
+    }
+
+    commentsDiv.innerHTML = 'Loading comments...';
+    commentsDiv.style.display = 'block';
+
+    try {
+        const response = await fetch('comments.json');
+        if (!response.ok) throw new Error('Network error');
+        const allComments = await response.json();
+        const comments = allComments[postId] || [];
+
+        commentsDiv.innerHTML = comments.map(c => `<p><strong>${c.author}:</strong> ${c.content}</p>`).join('');
+    } catch (err) {
+        commentsDiv.innerHTML = 'Failed to load comments.';
+        console.error(err);
+    }
+}
+
+async function submitComment(event, postId) {
+    event.preventDefault();
+    const form = event.target;
+    const input = form.comment;
+    const commentText = input.value.trim();
+    if (!commentText) return;
+
+    // Optimistic update
+    const commentsDiv = document.getElementById(`comments-${postId}`);
+    const optimisticComment = `<p><strong>You:</strong> ${commentText} (pending...)</p>`;
+    commentsDiv.insertAdjacentHTML('beforeend', optimisticComment);
+    input.value = '';
+
+    try {
+        // Simulate POST
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Mock delay
+        // In real, send to API
+        // For demo, assume success, remove pending
+        const lastP = commentsDiv.lastElementChild;
+        lastP.innerHTML = lastP.innerHTML.replace(' (pending...)', '');
+    } catch (err) {
+        // Rollback
+        commentsDiv.lastElementChild.remove();
+        alert('Failed to submit comment.');
+        input.value = commentText;
+        console.error(err);
+    }
+}
+
+// Existing script continues...
+</script>
+<script src="storage.js"></script>
+</body>
+</html>

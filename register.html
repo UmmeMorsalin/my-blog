@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register</title>
+</head>
+<body>	<label for="darkModeToggle" style="position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 0.5rem;">
+		<input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()"> Dark Mode
+	</label>	<div class="name_tag"><h1>Register</h1></div>
+	<div class="form-container">
+		<form id="registerForm">
+			<div>
+				<label for="name">Full Name</label>
+				<input id="name" name="name" type="text" placeholder="your full name">
+				<span id="nameError" class="error_message"></span>
+			</div>
+			<div>
+				<label for="username">Username</label>
+				<input id="username" name="username" type="text" placeholder="choose a username">
+				<span id="usernameError" class="error_message"></span>
+			</div>
+			<div>
+				<label for="email">Email</label>
+				<input id="email" name="email" type="email" placeholder="write your email">
+				<span id="emailError" class="error_message"></span>
+			</div>
+			<div>
+				<label for="password">Password</label>
+				<input type="password" id="password" name="password">
+				<span id="passwordError" class="error_message"></span>
+			</div>
+			<div>
+				<label for="confirm_password">Confirm Password</label>
+				<input type="password" id="confirm_password" name="confirm_password">
+				<span id="confirmPasswordError" class="error_message"></span>
+			</div>
+			<p id="successMessage" class="success_message"></p>
+			<button type="submit">Register</button>
+			<button type="button" id="clearForm">Clear Form</button>
+		</form>
+		<p>Already have an account? <a href="./login.html">Login</a></p>
+		<button onclick="clearFormData('registerForm')">Clear Saved Data</button>
+	</div>
+	<script src="validation.js"></script>
+	<script src="storage.js"></script>
+</body>
+</html>

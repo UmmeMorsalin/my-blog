@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+</head>
+<body>
+    <label for="darkModeToggle" style="position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()"> Dark Mode
+    </label>
+    <div class="name_tag"><h1>Login</h1></div>
+    <div class="form-container">
+        <form id="loginForm">
+            <div>
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email">
+                <span id="emailError" class="error_message"></span>
+            </div>
+            <div>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" placeholder="password">
+                <span id="passwordError" class="error_message"></span>
+            </div>
+            <div class="remember">
+                <input type="checkbox" id="remember">
+                <label for="remember">Remember me</label>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+        <p>Don't have an account? <a href="register.html">Register</a></p>
+        <button onclick="clearFormData('loginForm')">Clear Saved Data</button>
+    </div>
+    <script src="validation.js"></script>
+    <script src="storage.js"></script>
+</body>
+</html>
+
+

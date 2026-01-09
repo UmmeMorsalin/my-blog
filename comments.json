@@ -1,0 +1,12 @@
+{
+    "1": [
+        {"id": 1, "author": "User1", "content": "Great post!", "date": "2025-01-10"}
+    ],
+    "2": [
+        {"id": 2, "author": "User2", "content": "Interesting!", "date": "2025-01-09"}
+    ],
+    "3": [],
+    "4": [
+        {"id": 3, "author": "User3", "content": "Nice!", "date": "2025-01-07"}
+    ]
+}
